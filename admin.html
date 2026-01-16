@@ -1,0 +1,439 @@
+
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin DISC Pro Elite — L&OD MTO</title>
+
+   <!-- Frameworks -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+
+ <link 
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" 
+  rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+        crossorigin="anonymous"></script>
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; color:#0f172a; }
+    #loader {
+      display:none; position:fixed; inset:0; background:rgba(15,23,42,.95);
+      z-index: 9999; color:#fff; align-items:center; justify-content:center; flex-direction:column;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50">
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="w-20 h-20 border-[6px] border-blue-600 border-t-transparent rounded-full animate-spin mb-6"></div>
+    <h2 class="text-2xl font-bold">Procesando...</h2>
+    <p class="text-blue-300 mt-2">Liderazgo & Desarrollo Organizacional - MTO</p>
+  </div>
+
+  <!-- CONFIG ADMIN -->
+  <script>
+    const CONFIG = {
+      APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyv9Dpb8XFRHzcviUnJwgmY2gEckx-fx0Eg0D5IiaoZPTunIrSg_lnKcAhWyY-ZsqkD/exec",  // <— IMPORTANTE
+      ADMIN_PIN: "7844"                                   // PIN confirmado
+    };
+  </script>
+
+  <!-- LOGIN POR PIN -->
+  <section id="v-login" class="min-h-screen flex items-center justify-center">
+    <div class="bg-white p-10 rounded-[2rem] shadow-2xl border border-slate-100 w-full max-w-md space-y-6">
+      <div class="text-center space-y-1">
+        <h1 class="text-3xl font-extrabold tracking-tight">Panel Admin — DISC</h1>
+        <p class="text-slate-500 text-sm">Protegido con PIN</p>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">PIN de administrador</label>
+        <input id="in-pin" type="password" inputmode="numeric" maxlength="6"
+               class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl focus:border-blue-600 outline-none transition text-center text-2xl font-bold tracking-[0.3em]" />
+      </div>
+
+      <button id="btn-login"
+              class="w-full bg-slate-900 text-white py-4 rounded-2xl font-extrabold text-xl hover:bg-blue-600 transition">
+        Entrar
+      </button>
+
+      <p id="pin-msg" class="text-red-600 text-sm text-center hidden">PIN incorrecto</p>
+    </div>
+  </section>
+
+  <!-- PANEL ADMIN -->
+  <section id="v-admin" class="hidden">
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Admin — DISC Pro Elite 2.0</h2>
+          <p class="text-slate-500 text-sm">Liderazgo & Desarrollo Organizacional — MTO</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btn-refresh"
+                  class="bg-blue-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-blue-700 transition">
+            Actualizar
+          </button>
+          <button id="btn-logout"
+                  class="bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold hover:bg-slate-300 transition">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- FILTROS -->
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="bg-white p-5 rounded-2xl shadow border border-slate-200">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="col-span-1">
+            <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Buscar nombre</label>
+            <input id="f-name" type="text" placeholder="Escribe un nombre"
+                   class="w-full bg-slate-50 border-2 border-slate-100 p-3 rounded-xl focus:border-blue-600 outline-none transition" />
+          </div>
+          <div>
+            <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Fecha (desde)</label>
+            <input id="f-from" type="date"
+                   class="w-full bg-slate-50 border-2 border-slate-100 p-3 rounded-xl focus:border-blue-600 outline-none transition" />
+          </div>
+          <div>
+            <label class="text-xs font-black text-slate-400 uppercase tracking-widest">Fecha (hasta)</label>
+            <input id="f-to" type="date"
+                   class="w-full bg-slate-50 border-2 border-slate-100 p-3 rounded-xl focus:border-blue-600 outline-none transition" />
+          </div>
+          <div class="flex items-end">
+            <button id="btn-filter"
+                    class="w-full bg-slate-900 text-white py-3 rounded-xl font-extrabold hover:bg-blue-600 transition">
+              Filtrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLA -->
+    <div class="max-w-7xl mx-auto px-6 pb-10">
+      <div class="bg-white rounded-2xl shadow border border-slate-200">
+        <div class="p-4 flex justify-between items-center">
+          <div class="text-sm text-slate-500">
+            Registros: <span id="rec-count" class="font-bold">0</span>
+          </div>
+          <div class="text-sm text-slate-400">
+            Click en “Descargar” para PDF de Drive o “Reimprimir” para generar con algoritmo local.
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-widest">
+              <tr>
+                <th class="px-6 py-3">Fecha</th>
+                <th class="px-6 py-3">Nombre</th>
+                <th class="px-6 py-3">NAT% (D/I/S/C)</th>
+                <th class="px-6 py-3">Patrón</th>
+                <th class="px-6 py-3">Tensión</th>
+                <th class="px-6 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ========================================================= -->
+<!-- ===================   PARTE 2 / 3   ===================== -->
+<!-- ========================================================= -->
+
+<script>
+  const $ = (id)=>document.getElementById(id);
+  const showLoader = (s=true)=>{$("loader").style.display = s? "flex":"none";};
+
+  // -------- Login ----------
+  function checkSession(){
+    const ok = sessionStorage.getItem("admin_ok")==="1";
+    $("v-login").classList.toggle("hidden", ok);
+    $("v-admin").classList.toggle("hidden", !ok);
+  }
+
+  $("btn-login").addEventListener("click", ()=>{
+    const pin = $("in-pin").value.trim();
+    if(pin === CONFIG.ADMIN_PIN){
+      sessionStorage.setItem("admin_ok","1");
+      $("pin-msg").classList.add("hidden");
+      checkSession();
+      loadRecords();
+    } else {
+      $("pin-msg").classList.remove("hidden");
+    }
+  });
+
+  $("btn-logout").addEventListener("click", ()=>{
+    sessionStorage.removeItem("admin_ok");
+    location.reload();
+  });
+
+  // -------- Cargar registros --------
+  async function loadRecords(){
+    if(!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL.includes("https://script.google.com/macros/s/AKfycbyv9Dpb8XFRHzcviUnJwgmY2gEckx-fx0Eg0D5IiaoZPTunIrSg_lnKcAhWyY-ZsqkD/exec")){
+      alert("Configura CONFIG.APPS_SCRIPT_URL con la URL de tu Web App de Apps Script.");
+      return;
+    }
+    try{
+      showLoader(true);
+      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=list`);
+      const data = await res.json();
+      window.__RECORDS = Array.isArray(data)? data : [];
+      renderTable();
+    }catch(e){
+      console.error(e);
+      alert("No se pudo cargar la lista.");
+    }finally{
+      showLoader(false);
+    }
+  }
+
+  // -------- Filtros --------
+  function applyFilters(list){
+    const q = $("f-name").value.trim().toLowerCase();
+    const f1 = $("f-from").value ? new Date($("f-from").value) : null;
+    const f2 = $("f-to").value ? new Date($("f-to").value) : null;
+
+    return list.filter(r=>{
+      const nameOk = !q || (r.name||"").toLowerCase().includes(q);
+      const t = r.timestamp ? new Date(r.timestamp) : null;
+      const dateOk = (!f1 || (t && t>=f1)) && (!f2 || (t && t<= new Date(f2.getTime()+86400000-1)));
+      return nameOk && dateOk;
+    });
+  }
+
+  function renderTable(){
+    const body = $("tbl-body");
+    const list = applyFilters(window.__RECORDS||[]);
+    $("rec-count").innerText = list.length;
+
+    const fmtDate = (d)=>{
+      try{ return new Date(d).toLocaleString("es-MX",{dateStyle:"medium", timeStyle:"short"}); }
+      catch{ return String(d); }
+    };
+
+    const dot = (on,color)=> `<span class="inline-block w-2.5 h-2.5 rounded-full ${on? color:'bg-slate-200'}"></span>`;
+
+    body.innerHTML = list.map(r=>{
+      const nat = r.nat || {D:0,I:0,S:0,C:0};
+      const tens = r.tension || {D:false,I:false,S:false,C:false};
+      const tview = `
+        ${dot(tens.D,"bg-red-500")} 
+        ${dot(tens.I,"bg-amber-500")}
+        ${dot(tens.S,"bg-emerald-600")}
+        ${dot(tens.C,"bg-blue-600")}
+      `;
+      const pdfBtn = r.pdfUrl
+        ? `${r.pdfUrl}Descargar</a>`
+        : `<button disabled class="px-3 py-2 rounded-lg bg-slate-50 text-slate-400 font-bold">Sin PDF</button>`;
+
+      return `
+        <tr>
+          <td class="px-6 py-3 text-sm text-slate-600">${fmtDate(r.timestamp)}</td>
+          <td class="px-6 py-3 font-bold">${r.name||""}</td>
+          <td class="px-6 py-3 text-sm">${nat.D||0}/${nat.I||0}/${nat.S||0}/${nat.C||0}</td>
+          <td class="px-6 py-3 text-sm">${r.pattern||"-"}</td>
+          <td class="px-6 py-3">${tview}</td>
+          <td class="px-6 py-3 text-right">
+            <div class="flex justify-end gap-2">
+              ${pdfBtn}
+              <button onclick="reprint('${r.id}')"
+                      class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold">Reimprimir</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  $("btn-refresh").addEventListener("click", loadRecords);
+  $("btn-filter").addEventListener("click", renderTable);
+
+  // Cargar y/o pedir PIN
+  checkSession();
+  if(sessionStorage.getItem("admin_ok")==="1"){ loadRecords(); }
+</script>
+
+<!-- ========================================================= -->
+<!-- ===================   PARTE 3 / 3   ===================== -->
+<!-- ========================================================= -->
+
+<script>
+  // Algoritmo determinístico (misma lógica de index)
+  function bucket(v){ if(v>=75) return 'high'; if(v<=39) return 'low'; return 'medium'; }
+  const RULES = {
+    D: {
+      high:{impact:"Decisión rápida, remueves obstáculos con foco en metas.",
+            risks:["Impaciencia","Omitir voces críticas","Baja tolerancia a burocracia"],
+            micro:["Stop-rule previo a cierre","10’ validar riesgos clave"]},
+      medium:{impact:"Alternas decisión con consulta; útil en cambios controlados.",
+              risks:["Sesgo a resolver solo","Subestimar complejidad"],
+              micro:["Checklist de interesados","Resumen 1 página por decisión"]},
+      low:{impact:"Prefieres influir y alinear antes que confrontar.",
+           risks:["Aplazar decisiones duras","Dilución de enfoque"],
+           micro:["Bloque semanal de decisiones","Definir ‘qué no haremos’"]}
+    },
+    I: {
+      high:{impact:"Energizas, persuades y logras adhesión.",
+            risks:["Dispersión","Promesas no aterrizadas","Optimismo no filtrado"],
+            micro:["Cierre escrito de acuerdos","Agenda time-box en reuniones"]},
+      medium:{impact:"Comunicas bien sin depender del carisma.",
+              risks:["Subcomunicar avances"],
+              micro:["Update ejecutivo semanal","Evidencia mínima por acuerdo"]},
+      low:{impact:"Comunicación sobria, foco en lógica.",
+           risks:["Percibido como distante","Baja visibilidad"],
+           micro:["Story breve de decisiones","Reconocer contribuciones en público"]}
+    },
+    S: {
+      high:{impact:"Aseguras continuidad, clima estable y seguimiento.",
+            risks:["Evitar conflictos","Resistencia a cambios bruscos"],
+            micro:["Calendario de transición","Guión de conversación difícil"]},
+      medium:{impact:"Amortiguas tensiones sin perder ritmo.",
+              risks:["Zona de confort"],
+              micro:["Revisión quincenal de cargas","Ventanas de cambio pactadas"]},
+      low:{impact:"Alta adaptabilidad y respuesta a picos.",
+           risks:["Fatiga del equipo","Inconsistencia de procesos"],
+           micro:["Pausas de estabilidad","SOPs ligeros en puntos críticos"]}
+    },
+    C: {
+      high:{impact:"Calidad, precisión y control de variación.",
+            risks:["Perfeccionismo","Análisis-parálisis"],
+            micro:["Definir DoD","Cortar análisis en hito T"]},
+      medium:{impact:"Balance agilidad-calidad; decides con datos clave.",
+              risks:["Revisar en exceso"],
+              micro:["Checklist de datos mínimos","Par revisor en cierres"]},
+      low:{impact:"Priorizas velocidad y MVPs.",
+           risks:["Errores por omitir validación","Variación alta"],
+           micro:["Revisión por pares en gates","Tablero de defectos críticos"]}
+    }
+  };
+
+  function patternName(p){
+    // El Apps Script guarda "pattern" como texto ya formateado.
+    return p || "-";
+  }
+
+  async function reprint(id){
+    try{
+      showLoader(true);
+      const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=get&id=${id}`);
+      const data = await res.json();
+      if(data.status!=="ok"){ alert("No se encontró el registro."); return; }
+      await generatePDFfromRecord(data);
+    }catch(e){
+      console.error(e);
+      alert("No fue posible reimprimir el PDF.");
+    }finally{
+      showLoader(false);
+    }
+  }
+
+  async function generatePDFfromRecord(rec){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF("p","pt","a4");
+
+    const name = rec.name || "Participante";
+    const dateStr = new Date(rec.timestamp||Date.now()).toLocaleDateString("es-MX",{dateStyle:"long"});
+    const nat = rec.nat || {D:0,I:0,S:0,C:0};
+    const adp = rec.adp || {D:0,I:0,S:0,C:0};
+    const tens = rec.tension || {D:false,I:false,S:false,C:false};
+    const pat = patternName(rec.pattern);
+
+    const write = (txt,y,size=12,bold=false)=>{
+      doc.setFontSize(size);
+      doc.setFont("helvetica", bold? "bold":"normal");
+      const lines = doc.splitTextToSize(txt, 515);
+      doc.text(lines, 40, y);
+      return y + lines.length*(size+8);
+    };
+
+    // COVER
+    doc.setFillColor(15,23,42); doc.rect(0,0,595,420,'F');
+    doc.setTextColor(255); doc.setFontSize(90); doc.text("DiSC",60,200);
+    doc.setFontSize(36); doc.text("Pro Elite 2.0",60,260);
+    doc.setFontSize(14); doc.text("Reporte de Análisis Conductual para Alta Dirección",60,305);
+    doc.setTextColor(15); doc.setFontSize(46); doc.text(name,60,520);
+    doc.setFontSize(18); doc.text(dateStr,60,565);
+    doc.setFontSize(10); doc.text("CONFIDENCIAL",60,780);
+
+    // INDEX
+    doc.addPage(); doc.setFont("helvetica","bold"); doc.setFontSize(30); doc.text("Contenido",40,110);
+    [
+      "1. Resumen Ejecutivo","2. NAT vs ADP","3. Tensión Adaptativa",
+      "4. Dominancia (D)","5. Influencia (I)","6. Estabilidad (S)","7. Concienzudez (C)","8. Patrón"
+    ].forEach((t,i)=>doc.text(t,40,180+i*28));
+
+    // Executive Summary
+    doc.addPage(); doc.setFontSize(30); doc.text("1. Resumen Ejecutivo",40,110);
+    let cy=160;
+    cy=write(`${name}, patrón: ${pat}.`,cy,13,true);
+    cy=write(`NAT%: D=${nat.D} | I=${nat.I} | S=${nat.S} | C=${nat.C}`,cy+15);
+    cy=write(`ADP%: D=${adp.D} | I=${adp.I} | S=${adp.S} | C=${adp.C}`,cy+12);
+
+    // NAT vs ADP
+    doc.addPage(); doc.setFontSize(30); doc.text("2. NAT vs ADP",40,110);
+    const colors = {D:[211,47,47], I:[251,192,45], S:[56,142,60], C:[25,118,210]};
+    ["D","I","S","C"].forEach((k,i)=>{
+      const x=100+i*120, base=520;
+      doc.setFillColor(...colors[k]); doc.rect(x, base-(nat[k]*3.2), 40, nat[k]*3.2, "F");
+      doc.setFillColor(120); doc.rect(x+50, base-(adp[k]*3.2), 40, adp[k]*3.2, "F");
+      doc.setFontSize(12); doc.setFont("helvetica","bold"); doc.setTextColor(15); doc.text(k, x+20, base+20);
+    });
+
+    // Tensión
+    doc.addPage(); doc.setFontSize(30); doc.text("3. Tensión Adaptativa",40,110);
+    cy=160; let any=false;
+    ["D","I","S","C"].forEach(k=>{
+      const gap=Math.abs((nat[k]||0)-(adp[k]||0));
+      if(gap>=20){ any=true; cy=write(`• ${k}: diferencia NAT–ADP = ${gap}`,cy+12); }
+    });
+    if(!any) write("No se detectaron tensiones relevantes.", cy+12);
+
+    // Dimensiones
+    function dim(label,title,pct){
+      doc.addPage(); doc.setFontSize(30); doc.text(title,40,110);
+      let y=160; const b=bucket(pct); const r=RULES[label][b];
+      y=write(`Intensidad NAT%: ${pct}. ${r.impact}`,y,12);
+      y=write("Riesgos si se exacerba:",y+20,12,true);
+      r.risks.forEach(x=> y=write(`• ${x}`,y+14,12));
+      y=write("Micro-hábitos (2 semanas):",y+20,12,true);
+      r.micro.forEach(x=> y=write(`• ${x}`,y+14,12));
+    }
+    dim("D","4. Dominancia (D)", nat.D||0);
+    dim("I","5. Influencia (I)", nat.I||0);
+    dim("S","6. Estabilidad (S)", nat.S||0);
+    dim("C","7. Concienzudez (C)", nat.C||0);
+
+    // Patrón
+    doc.addPage(); doc.setFontSize(30); doc.text("8. Patrón",40,110);
+    cy=160; cy=write(`Patrón: ${pat}`,cy,13,true);
+
+    // Footer
+    const pc = doc.getNumberOfPages();
+    for(let i=1;i<=pc;i++){
+      doc.setPage(i);
+      doc.setFillColor(15,23,42); doc.rect(0,0,595,40,'F');
+      doc.setTextColor(255); doc.setFontSize(9);
+      doc.text("Liderazgo & Desarrollo Organizacional - MTO", 40, 25);
+      doc.setTextColor(200); doc.text(`Página ${i}/${pc}`, 555, 25, {align:'right'});
+    }
+
+    const blob = doc.output("blob");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `REIMPRESION_DISC_${name.replace(/\s+/g,"_")}.pdf`; a.click();
+  }
+</script>
+
+</body>
+</html>
