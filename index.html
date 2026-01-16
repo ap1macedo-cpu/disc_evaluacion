@@ -1,0 +1,782 @@
+
+
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación DiSC Pro Elite 2.0 — L&OD MTO</title>
+
+ <!-- Frameworks -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+  <!-- Google Font -->
+  https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap
+
+  <!-- jsPDF (non‑UMD → usar window.jsPDF) -->
+https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.min.js</script>
+
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:#fff; color:#0f172a; overflow-x:hidden;
+    }
+    #loader {
+      display:none; position:fixed; inset:0;
+      background:rgba(15,23,42,.95); z-index:9999;
+      color:#fff; align-items:center; justify-content:center; 
+      flex-direction:column;
+    }
+    .luxury-bar {
+      width:55px; border-radius:14px 14px 0 0;
+      position:relative; transition:height 1.0s cubic-bezier(.34,1.56,.64,1);
+    }
+    .bar-letter {
+      position:absolute; bottom:-45px; left:50%; 
+      transform:translateX(-50%); font-weight:900; font-size:24px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================= LOADER ========================= -->
+  <div id="loader">
+    <div class="w-20 h-20 border-[6px] border-blue-600 border-t-transparent rounded-full animate-spin mb-6"></div>
+    <h2 class="text-3xl font-bold">Generando Reporte Pro Elite 2.0</h2>
+    <p class="text-blue-300 mt-3">Liderazgo & Desarrollo Organizacional - MTO</p>
+  </div>
+
+  <!-- ====================== CONFIG GLOBAL ===================== -->
+  <script>
+    const CONFIG = {
+      SHOW_DASHBOARD_AFTER_TEST: false,
+      AUTO_DOWNLOAD_PDF_ON_FINISH: true,
+      SHOW_EMPLOYEE_AUDIT_SECTION: false,
+      BLOCKS_PER_PAGE: 1,
+      KEYBOARD_SHORTCUTS: true,
+      COMPACT_MODE: true,
+      APPS_SCRIPT_URL: "AQUI_PEGAS_TU_URL_EXEC" // https://script.google.com/macros/s/AKfycbyv9Dpb8XFRHzcviUnJwgmY2gEckx-fx0Eg0D5IiaoZPTunIrSg_lnKcAhWyY-ZsqkD/exec
+    };
+  </script>
+
+  <!-- =================== CONTENEDOR PRINCIPAL ================= -->
+  <div class="flex-1 max-w-6xl mx-auto w-full px-6 py-10 flex flex-col">
+
+    <!-- ========================= HEADER ========================= -->
+    <header class="flex justify-between items-center mb-10 pb-6 border-b border-slate-100">
+      <div class="space-y-1">
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight">DiSC Pro Elite 2.0</h1>
+        <p class="text-slate-400 font-bold text-[12px] uppercase tracking-[0.2em]">
+          Liderazgo & Desarrollo Organizacional - MTO
+        </p>
+      </div>
+
+      <div id="nav-info" class="hidden items-center gap-6">
+        <div class="text-right">
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Progreso</p>
+          <p class="text-3xl font-black text-slate-800 leading-none">
+            <span id="curr-page">1</span><span id="total-pages" class="text-slate-300">/24</span>
+          </p>
+        </div>
+
+        <div class="w-40 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="pb-fill" class="bg-blue-600 h-full w-0 transition-all duration-700"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================== VISTA 1: REGISTRO ====================== -->
+    <section id="v-intro" class="max-w-3xl mx-auto w-full">
+      <div class="bg-white p-10 md:p-16 rounded-[3rem] shadow-2xl border border-slate-50 text-center space-y-10">
+
+        <div class="space-y-4">
+          <h3 class="text-4xl md:text-5xl font-extrabold tracking-tight">Análisis Conductual</h3>
+          <p class="text-slate-600 text-xl md:text-2xl">
+            Instrumento ejecutivo para identificar preferencias conductuales y guiar el desarrollo de liderazgo.
+          </p>
+        </div>
+
+        <div class="space-y-6 text-left max-w-md mx-auto">
+
+          <!-- Nombre -->
+          <div class="space-y-2">
+            <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">Nombre completo</label>
+            <input type="text" id="in-name"
+              class="w-full bg-slate-50 border-2 border-slate-100 p-5 rounded-2xl focus:border-blue-600 outline-none transition-all font-bold text-2xl text-center text-slate-800 shadow-inner"
+              placeholder="Escribe tu nombre" />
+          </div>
+
+          <!-- Email -->
+          <div class="space-y-2">
+            <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-2">Correo (opcional)</label>
+            <input type="email" id="in-email"
+              class="w-full bg-slate-50 border-2 border-slate-100 p-4 rounded-2xl focus:border-blue-600 outline-none transition-all font-semibold text-lg text-center text-slate-700 shadow-inner"
+              placeholder="correo@empresa.com" />
+          </div>
+
+        </div>
+
+        <button id="btn-start"
+          class="w-full bg-slate-900 text-white py-6 rounded-[2.5rem] font-extrabold text-2xl hover:bg-blue-600 shadow-2xl transition-all active:scale-[0.98]">
+          INICIAR
+        </button>
+
+      </div>
+    </section>
+
+    <!-- =================== VISTA 2: INSTRUCCIONES ==================== -->
+    <section id="v-instructions" class="hidden max-w-2xl mx-auto w-full">
+      <div class="bg-white p-10 md:p-14 rounded-[3rem] shadow-2xl border border-slate-50 space-y-8">
+
+        <h3 class="text-3xl font-extrabold text-center tracking-tight">Guía de marcado</h3>
+
+        <div class="space-y-6">
+
+          <div class="flex gap-4 items-start">
+            <div class="w-12 h-12 bg-green-100 text-green-700 rounded-2xl flex items-center justify-center font-black text-xl">
+              +
+            </div>
+            <p class="text-lg text-slate-700">Selecciona la afirmación que <span class="font-bold">MÁS</span> te describe en el trabajo.</p>
+          </div>
+
+          <div class="flex gap-4 items-start">
+            <div class="w-12 h-12 bg-red-100 text-red-700 rounded-2xl flex items-center justify-center font-black text-xl">
+              –
+            </div>
+            <p class="text-lg text-slate-700">Selecciona la afirmación que <span class="font-bold">MENOS</span> se parece a tu estilo habitual.</p>
+          </div>
+
+        </div>
+
+        <button id="btn-understood"
+          class="w-full bg-blue-600 text-white py-5 rounded-[2rem] font-extrabold text-2xl hover:bg-blue-700 shadow-2xl transition-all active:scale-[0.98]">
+          ENTENDIDO, COMENZAR
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ====================== VISTA 3: EVALUACIÓN ===================== -->
+    <section id="v-eval" class="hidden space-y-6 max-w-4xl mx-auto w-full">
+
+      <div class="bg-slate-900 text-white p-4 rounded-2xl flex justify-between px-8 text-[12px] font-black uppercase tracking-[0.3em] shadow-xl">
+        <span>Afirmación conductual</span>
+        <div class="flex gap-8 mr-2">
+          <span>(+)</span>
+          <span>(-)</span>
+        </div>
+      </div>
+
+      <div id="block-container" class="space-y-6"></div>
+
+      <div class="flex justify-between items-center mt-4 px-2">
+        <button id="btn-prev" class="font-black text-slate-400 hover:text-slate-900 transition-colors hidden uppercase tracking-widest">
+          ← Revertir
+        </button>
+
+        <button id="btn-next" disabled
+          class="ml-auto bg-blue-600 text-white px-10 py-4 rounded-2xl font-extrabold text-xl shadow-xl hover:bg-blue-700 disabled:opacity-20 transition-all">
+          SIGUIENTE
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ====================== VISTA 4: GRACIAS ======================== -->
+    <section id="v-thanks" class="hidden max-w-3xl mx-auto w-full">
+      <div class="bg-white p-16 rounded-[3rem] shadow-2xl text-center space-y-8">
+        <h3 class="text-4xl font-extrabold tracking-tight">¡Gracias por completar tu evaluación!</h3>
+        <p class="text-slate-600 text-xl leading-relaxed">Tu reporte fue generado. Puedes cerrar esta ventana.</p>
+      </div>
+    </section>
+
+  </div> <!-- fin contenedor -->
+
+
+<!-- ========================= LÓGICA DISC — PARTE 3 ========================= -->
+<script>
+/* --------------------------- Preguntas (24 bloques) --------------------------- */
+const QUESTIONS = [
+  {id:1,options:[
+    {text:"Asumo decisiones rápidas ante la presión.",style:"D"},
+    {text:"Me energiza conectar y entusiasmar a otras personas.",style:"I"},
+    {text:"Prefiero mantener la calma y la armonía del equipo.",style:"S"},
+    {text:"Sigo procesos y verifico los detalles antes de avanzar.",style:"C"}]},
+  {id:2,options:[
+    {text:"Me gusta retar el statu quo para lograr resultados.",style:"D"},
+    {text:"Disfruto persuadir y vender ideas.",style:"I"},
+    {text:"Soy paciente y doy seguimiento consistente.",style:"S"},
+    {text:"Me apego a estándares y normativas.",style:"C"}]},
+  {id:3,options:[
+    {text:"Tomo el control cuando otros dudan.",style:"D"},
+    {text:"Construyo relaciones con facilidad.",style:"I"},
+    {text:"Escucho con atención antes de opinar.",style:"S"},
+    {text:"Analizo causas raíz antes de decidir.",style:"C"}]},
+  {id:4,options:[
+    {text:"Avanzo aun con información incompleta.",style:"D"},
+    {text:"Me expreso con entusiasmo y optimismo.",style:"I"},
+    {text:"Busco estabilidad y pocas sorpresas.",style:"S"},
+    {text:"Valoro la precisión y la exactitud.",style:"C"}]},
+  {id:5,options:[
+    {text:"Enfrento conflictos de forma directa.",style:"D"},
+    {text:"Influyo contando historias y ejemplos.",style:"I"},
+    {text:"Prefiero colaborar y apoyar tras bambalinas.",style:"S"},
+    {text:"Planifico cuidadosamente antes de actuar.",style:"C"}]},
+  {id:6,options:[
+    {text:"Me enfoco en metas desafiantes y resultados.",style:"D"},
+    {text:"Genero ambiente positivo y participativo.",style:"I"},
+    {text:"Soy constante y confiable en la ejecución.",style:"S"},
+    {text:"Cuido la calidad y reduzco errores.",style:"C"}]},
+  {id:7,options:[
+    {text:"Me siento cómodo tomando riesgos calculados.",style:"D"},
+    {text:"Me gusta ser el centro de la conversación.",style:"I"},
+    {text:"Evito cambios bruscos; prefiero lo predecible.",style:"S"},
+    {text:"Necesito datos confiables para decidir.",style:"C"}]},
+  {id:8,options:[
+    {text:"Actúo con firmeza para remover obstáculos.",style:"D"},
+    {text:"Conecto áreas y creo redes de apoyo.",style:"I"},
+    {text:"Mantengo el orden y la continuidad en procesos.",style:"S"},
+    {text:"Reviso supuestos y valido evidencias.",style:"C"}]},
+  {id:9,options:[
+    {text:"Me motiva competir y ganar.",style:"D"},
+    {text:"Persuado con carisma y cercanía.",style:"I"},
+    {text:"Soy paciente ante ritmos lentos.",style:"S"},
+    {text:"Sigo instrucciones al pie de la letra.",style:"C"}]},
+  {id:10,options:[
+    {text:"Voy directo al punto y corto la burocracia.",style:"D"},
+    {text:"Celebro logros y reconozco públicamente.",style:"I"},
+    {text:"Busco consenso antes de decidir.",style:"S"},
+    {text:"Prefiero planes con hitos, entregables y evidencia.",style:"C"}]},
+  {id:11,options:[
+    {text:"Negocio duro para conseguir lo necesario.",style:"D"},
+    {text:"Me siento cómodo iniciando conversaciones.",style:"I"},
+    {text:"Proporciono estabilidad cuando hay caos.",style:"S"},
+    {text:"Detecto inconsistencias y ambigüedades.",style:"C"}]},
+  {id:12,options:[
+    {text:"Priorizo velocidad sobre perfección.",style:"D"},
+    {text:"Disfruto colaborar de forma creativa.",style:"I"},
+    {text:"Soy leal y confiable para mi equipo.",style:"S"},
+    {text:"Documentar bien es tan importante como ejecutar.",style:"C"}]},
+  {id:13,options:[
+    {text:"Cuestiono la autoridad cuando lo amerita.",style:"D"},
+    {text:"Genero energía y motivación en otros.",style:"I"},
+    {text:"Me enfoco en la relación antes que en la tarea.",style:"S"},
+    {text:"Prefiero decisiones basadas en evidencia.",style:"C"}]},
+  {id:14,options:[
+    {text:"Me siento cómodo liderando bajo presión.",style:"D"},
+    {text:"Construyo consenso a través de la comunicación.",style:"I"},
+    {text:"Me adapto manteniendo la serenidad del grupo.",style:"S"},
+    {text:"Estandarizo para evitar variabilidad.",style:"C"}]},
+  {id:15,options:[
+    {text:"Tomo decisiones aunque falte información.",style:"D"},
+    {text:"Me entusiasma conocer gente nueva.",style:"I"},
+    {text:"Valoro la paciencia y la constancia.",style:"S"},
+    {text:"Analizo riesgos y contingencias.",style:"C"}]},
+  {id:16,options:[
+    {text:"Pongo metas retadoras y muevo a otros a lograrlas.",style:"D"},
+    {text:"Comunico con optimismo y humor.",style:"I"},
+    {text:"Anticipo necesidades y brindo soporte.",style:"S"},
+    {text:"Me fijo en la calidad y en los criterios técnicos.",style:"C"}]},
+  {id:17,options:[
+    {text:"Prefiero autonomía y poca supervisión.",style:"D"},
+    {text:"Aprendo conversando y relacionándome.",style:"I"},
+    {text:"Trabajo estable y predecible me da seguridad.",style:"S"},
+    {text:"Me siento cómodo con procedimientos y auditorías.",style:"C"}]},
+  {id:18,options:[
+    {text:"Resuelvo obstáculos con iniciativa personal.",style:"D"},
+    {text:"Convoco a otros y facilito colaboración.",style:"I"},
+    {text:"Mantengo el rumbo cuando hay incertidumbre.",style:"S"},
+    {text:"Prefiero decisiones trazables y justificadas.",style:"C"}]},
+  {id:19,options:[
+    {text:"Hablo con franqueza aunque incomode.",style:"D"},
+    {text:"Soy expresivo y contagio entusiasmo.",style:"I"},
+    {text:"Busco armonía y evito confrontaciones.",style:"S"},
+    {text:"Sigo reglas para minimizar riesgos.",style:"C"}]},
+  {id:20,options:[
+    {text:"Me gusta decidir y avanzar rápido.",style:"D"},
+    {text:"Me inspiran los reconocimientos sociales.",style:"I"},
+    {text:"Soy constante aun en tareas repetitivas.",style:"S"},
+    {text:"Me incomodan los errores sin explicación.",style:"C"}]},
+  {id:21,options:[
+    {text:"Compito sanamente para elevar el desempeño.",style:"D"},
+    {text:"Genero acuerdos a través de la empatía.",style:"I"},
+    {text:"Doy soporte práctico a quien lo necesita.",style:"S"},
+    {text:"Me guío por datos y métricas objetivas.",style:"C"}]},
+  {id:22,options:[
+    {text:"Tomo la batuta cuando el tiempo apremia.",style:"D"},
+    {text:"Me gusta presentar e influir en audiencias.",style:"I"},
+    {text:"Prefiero ritmos sostenidos y planificados.",style:"S"},
+    {text:"Documentación y trazabilidad son clave.",style:"C"}]},
+  {id:23,options:[
+    {text:"Me enfoco en resolver y cerrar temas.",style:"D"},
+    {text:"Conecto personas para acelerar resultados.",style:"I"},
+    {text:"Soy paciente con el aprendizaje de otros.",style:"S"},
+    {text:"Me gusta validar hipótesis antes de actuar.",style:"C"}]},
+  {id:24,options:[
+    {text:"Asumo responsabilidad y doy dirección clara.",style:"D"},
+    {text:"Comunico con calidez y genero confianza.",style:"I"},
+    {text:"Mantengo la cohesión del equipo día a día.",style:"S"},
+    {text:"Procuro exactitud y cumplimiento normativo.",style:"C"}]}
+];
+
+/* ---------------- Normalización (NAT% / ADP%) y patrón clásico --------------- */
+function normalizeNatural(m) {
+  const max = Math.max(m.D, m.I, m.S, m.C, 1);
+  return {
+    D: Math.round((m.D / max) * 100),
+    I: Math.round((m.I / max) * 100),
+    S: Math.round((m.S / max) * 100),
+    C: Math.round((m.C / max) * 100),
+  };
+}
+function normalizeAdapted(diff) {
+  const arr = Object.values(diff);
+  const min = Math.min(...arr);
+  const max = Math.max(...arr);
+  const range = Math.max(max - min, 1);
+  return {
+    D: Math.round(((diff.D - min) / range) * 100),
+    I: Math.round(((diff.I - min) / range) * 100),
+    S: Math.round(((diff.S - min) / range) * 100),
+    C: Math.round(((diff.C - min) / range) * 100),
+  };
+}
+const PATTERNS = {
+  Achiever: { name:"Patrón Logrador (Achiever)",  motivation:"Cumplimiento de metas y alto rendimiento.", wins:"Stop-rule; Comunicación proactiva; Delegación consciente." },
+  Appraiser:{ name:"Patrón Evaluador (Appraiser)", motivation:"Éxito visible con impacto técnico/social.", wins:"Cierre escrito; Ritual de visibilidad; Delegación controlada." },
+  Agent:    { name:"Patrón Agente (Agent)",        motivation:"Armonía, colaboración y estabilidad.", wins:"Asertividad; Transiciones claras; Definir NO's." },
+  Creative: { name:"Patrón Creativo (Creative)",   motivation:"Precisión, análisis y excelencia técnica.", wins:"Criterios mínimos; Par revisor; DoD claro." }
+};
+function getPattern(nat) {
+  const top = Object.entries(nat).sort((a,b) => b[1]-a[1])[0][0];
+  if (top==="D") return PATTERNS.Achiever;
+  if (top==="I") return PATTERNS.Appraiser;
+  if (top==="S") return PATTERNS.Agent;
+  return PATTERNS.Creative;
+}
+function tensionMap(nat, adp) {
+  return {
+    D: Math.abs(nat.D - adp.D) >= 20,
+    I: Math.abs(nat.I - adp.I) >= 20,
+    S: Math.abs(nat.S - adp.S) >= 20,
+    C: Math.abs(nat.C - adp.C) >= 20,
+  };
+}
+
+/* ------------------------- Estado y flujo principal -------------------------- */
+const app = {
+  page: 0,
+  choices: {},   // { idx: { most:"D|I|S|C", least:"D|I|S|C" } }
+  user:   {},    // { name, email }
+  scores: null,  // cálculo final
+  pattern: null,
+
+  startTest() {
+    document.getElementById("v-intro").classList.add("hidden");
+    document.getElementById("v-instructions").classList.add("hidden");
+    document.getElementById("v-eval").classList.remove("hidden");
+    document.getElementById("nav-info").classList.remove("hidden");
+
+    const totalPages = Math.ceil(QUESTIONS.length / CONFIG.BLOCKS_PER_PAGE);
+    document.getElementById("total-pages").textContent = `/${totalPages}`;
+
+    this.renderPage();
+  },
+
+  renderPage() {
+    const start = this.page * CONFIG.BLOCKS_PER_PAGE;
+    const end = Math.min(start + CONFIG.BLOCKS_PER_PAGE, QUESTIONS.length);
+    const sub = QUESTIONS.slice(start, end);
+
+    document.getElementById("curr-page").innerText = this.page + 1;
+
+    const totalPages = Math.ceil(QUESTIONS.length / CONFIG.BLOCKS_PER_PAGE);
+    document.getElementById("pb-fill").style.width = ((this.page + 1) / totalPages) * 100 + "%";
+
+    const cont = document.getElementById("block-container");
+    cont.innerHTML = sub.map((b, i) => this.renderBlock(b, start + i)).join("");
+
+    document.getElementById("btn-prev").classList.toggle("hidden", this.page === 0);
+
+    this.validatePage();
+  },
+
+  renderBlock(block, idx) {
+    const c = this.choices[idx] || {};
+    const btnBase = "min-w-[4.5rem] h-12 px-4 flex items-center justify-center rounded-xl border-2 font-black text-base";
+    return `
+      <div class="space-y-3">
+        <div class="text-slate-500 text-xs font-black uppercase tracking-widest">Bloque ${idx+1}/24</div>
+        ${block.options.map(o => `
+          <div class="flex items-start justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-slate-800 font-semibold text-lg md:text-xl leading-snug flex-1 pr-4 break-words whitespace-normal">
+              ${o.text}
+            </span>
+            <div class="flex gap-2 shrink-0">
+              <button onclick="app.setChoice(${idx}, '${o.style}', 'most')"
+                class="${btnBase} ${c.most===o.style ? 'bg-green-600 text-white border-green-700' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'}">
+                MÁS
+              </button>
+              <button onclick="app.setChoice(${idx}, '${o.style}', 'least')"
+                class="${btnBase} ${c.least===o.style ? 'bg-red-600 text-white border-red-700' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'}">
+                MENOS
+              </button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  },
+
+  setChoice(idx, style, type) {
+    if (!this.choices[idx]) this.choices[idx] = { most:null, least:null };
+    const c = this.choices[idx];
+
+    if (type === 'most') {
+      if (c.least === style) c.least = null;
+      c.most = (c.most === style ? null : style);
+    } else {
+      if (c.most === style) c.most = null;
+      c.least = (c.least === style ? null : style);
+    }
+    this.renderPage();
+  },
+
+  validatePage() {
+    const start = this.page * CONFIG.BLOCKS_PER_PAGE;
+    const filled = !!(this.choices[start] && this.choices[start].most && this.choices[start].least);
+    document.getElementById("btn-next").disabled = !filled;
+  },
+
+  nextPage() {
+    const totalPages = Math.ceil(QUESTIONS.length / CONFIG.BLOCKS_PER_PAGE);
+    if (this.page < totalPages - 1) {
+      this.page++;
+      this.renderPage();
+    } else {
+      this.finishTest();
+    }
+  },
+
+  finishTest() {
+    this.calculateScores();
+    // En la PARTE 4: app.sendToBackend() generará el PDF y enviará al Apps Script
+    this.sendToBackend();
+  },
+
+  calculateScores() {
+    const m = {D:0,I:0,S:0,C:0};
+    const l = {D:0,I:0,S:0,C:0};
+
+    Object.values(this.choices).forEach(c => {
+      if (c.most)  m[c.most]++;
+      if (c.least) l[c.least]++;
+    });
+
+    const diff = { D: m.D - l.D, I: m.I - l.I, S: m.S - l.S, C: m.C - l.C };
+    const NATp = normalizeNatural(m);
+    const ADPp = normalizeAdapted(diff);
+    const tension = tensionMap(NATp, ADPp);
+    const pattern = getPattern(NATp);
+
+    this.scores  = { most:m, least:l, diff, NATp, ADPp, tension };
+    this.pattern = pattern;
+  }
+};
+
+/* --------------------------- Eventos de la interfaz --------------------------- */
+window.addEventListener("DOMContentLoaded", () => {
+  // Iniciar
+  document.getElementById("btn-start").addEventListener("click", () => {
+    const nameEl = document.getElementById("in-name");
+    if (!nameEl.value || nameEl.value.trim().length < 3) { 
+      alert("Ingresa tu nombre completo."); 
+      return; 
+    }
+    app.user = { 
+      name: nameEl.value.trim(), 
+      email: (document.getElementById("in-email")?.value || "").trim() 
+    };
+
+    document.getElementById("v-intro").classList.add("hidden");
+    document.getElementById("v-instructions").classList.remove("hidden");
+  });
+
+  // Entendido → empezar test
+  document.getElementById("btn-understood").addEventListener("click", () => app.startTest());
+
+  // Siguiente / Anterior
+  document.getElementById("btn-next").addEventListener("click", () => app.nextPage());
+  document.getElementById("btn-prev").addEventListener("click", () => {
+    if (app.page > 0) {
+      app.page--;
+      app.renderPage();
+    }
+  });
+
+  // Atajos de teclado (1..4 MÁS / Shift+1..4 MENOS)
+  if (CONFIG.KEYBOARD_SHORTCUTS) {
+    window.addEventListener("keydown", (e) => {
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 4) {
+        const idx = app.page * CONFIG.BLOCKS_PER_PAGE; // 1 bloque por página
+        const block = QUESTIONS[idx]; if (!block) return;
+        const opt = block.options[n - 1]; if (!opt) return;
+        const type = e.shiftKey ? "least" : "most";
+        app.setChoice(idx, opt.style, type);
+      }
+    });
+  }
+
+  // Init UI y advertencia de URL de Apps Script
+  try {
+    const totalPages = Math.ceil(QUESTIONS.length / CONFIG.BLOCKS_PER_PAGE);
+    document.getElementById("total-pages").textContent = `/${totalPages}`;
+
+    // Asegurar vistas iniciales
+    document.getElementById("v-instructions").classList.add("hidden");
+    document.getElementById("v-eval").classList.add("hidden");
+    document.getElementById("v-thanks").classList.add("hidden");
+
+    // Aviso si falta URL del WebApp
+    if (!CONFIG.APPS_SCRIPT_URL || /https://script.google.com/macros/s/AKfycbyv9Dpb8XFRHzcviUnJwgmY2gEckx-fx0Eg0D5IiaoZPTunIrSg_lnKcAhWyY-ZsqkD/exec/i.test(CONFIG.APPS_SCRIPT_URL)) {
+      console.warn("[AVISO] CONFIG.APPS_SCRIPT_URL no está configurado. El guardado en Sheets/Drive fallará hasta que pegues tu URL de Web App (/exec).");
+    }
+  } catch(e) {
+    console.error("Init UI:", e);
+  }
+});
+</script>
+
+<!-- ================= PARTE 4 — PDF + Guardado (Apps Script) ================= -->
+<script>
+/**
+ * POST con timeout y fallback (sendBeacon / no-cors)
+ * Intenta: fetch normal → si falla: sendBeacon → si falla: fetch no-cors
+ */
+async function postWithTimeout(url, bodyObj, timeoutMs = 15000) {
+  const bodyStr = JSON.stringify(bodyObj);
+
+  // 1) Intento principal: fetch normal (permite ver respuesta JSON)
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" }, // si el WebApp está bien desplegado, responde sin problema
+      body: bodyStr,
+      signal: ctrl.signal
+    });
+
+    clearTimeout(timer);
+
+    // Si el servidor respondió 200/ok intentamos parsear JSON
+    if (res.ok) {
+      try { 
+        const data = await res.json(); 
+        return data || { status: "ok" };
+      } catch {
+        return { status: "ok" };
+      }
+    } else {
+      console.warn("Fetch respondió estado:", res.status, res.statusText);
+      // cae a fallback
+    }
+  } catch (err) {
+    console.warn("Fetch con JSON falló:", err?.message || err);
+    // cae a fallback
+  }
+
+  // 2) Fallback: sendBeacon (fire-and-forget, no bloquea UI)
+  if (navigator.sendBeacon) {
+    try {
+      const ok = navigator.sendBeacon(url, new Blob([bodyStr], { type: "application/json" }));
+      if (ok) return { status: "queued" };
+    } catch (_) { /* continua al siguiente fallback */ }
+  }
+
+  // 3) Último recurso: fetch no-cors (no podremos leer respuesta, pero envía)
+  try {
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // evita preflight
+      body: bodyStr
+    });
+    return { status: "queued" };
+  } catch (err) {
+    return { status: "bg_error", error: String(err?.message || err) };
+  }
+}
+
+/**
+ * Enviar datos al backend:
+ * 1) Genera el PDF y obtiene DataURL (Base64)
+ * 2) Cambia la UI a "GRACIAS"
+ * 3) Envía a Apps Script (Drive + Sheet)
+ */
+app.sendToBackend = async function () {
+  // 1) Generar PDF (muestra/oculta loader dentro de generatePDF)
+  let dataUri = "";
+  try {
+    dataUri = await app.generatePDF(); // <-- devuelve data:application/pdf;base64,XXXX
+  } catch (e) {
+    console.error("Error PDF:", e);
+    alert("No se pudo generar el PDF. Intenta nuevamente.");
+    return;
+  }
+
+  // 2) UI: mostrar "GRACIAS" de inmediato
+  try {
+    document.getElementById("v-eval").classList.add("hidden");
+    document.getElementById("nav-info").classList.add("hidden");
+    document.getElementById("v-thanks").classList.remove("hidden");
+  } catch (_) {}
+
+  // 3) Enviar en background (Sheets + Drive) si hay URL configurada
+  if (!CONFIG.APPS_SCRIPT_URL || /https://script.google.com/macros/s/AKfycbyv9Dpb8XFRHzcviUnJwgmY2gEckx-fx0Eg0D5IiaoZPTunIrSg_lnKcAhWyY-ZsqkD/exec/i.test(CONFIG.APPS_SCRIPT_URL)) {
+    console.warn("[AVISO] No hay APPS_SCRIPT_URL configurada. No se guardará en Drive/Sheet.");
+    return;
+  }
+
+  try {
+    const base64PDF = (dataUri || "").split(",")[1] || "";
+    const payload = {
+      name: this.user?.name || "",
+      email: this.user?.email || "",
+      scores: this.scores || {},
+      pattern: this.pattern?.name || "",
+      pdfBase64: base64PDF,
+      folderPath: "DISC/Reportes"
+    };
+
+    const r = await postWithTimeout(CONFIG.APPS_SCRIPT_URL, payload, 15000);
+    console.log("Resultado guardado BG:", r);
+  } catch (e) {
+    console.warn("Error enviando al backend:", e?.message || e);
+  }
+};
+
+/**
+ * Generar PDF (retorna DataURL para persistir)
+ * - Verifica jsPDF (non-UMD → window.jsPDF)
+ * - Crea reporte con portada, resumen y visual simple NAT/ADP
+ * - Descarga automática si está activo en CONFIG
+ * - Devuelve datauristring para enviar a Apps Script
+ */
+app.generatePDF = async function () {
+  const loader = document.getElementById("loader");
+  if (loader) loader.style.display = "flex";
+
+  try {
+    // Verificación correcta (non-UMD)
+    if (!window.jsPDF) throw new Error("jsPDF no cargó. Verifica el CDN en el <head>.");
+    const jsPDF = window.jsPDF;
+
+    // Validar datos mínimos
+    const name = (this.user?.name || "Participante").trim();
+    const s = this.scores;
+    const p = this.pattern;
+    if (!s || !p) throw new Error("Faltan datos de resultados (scores/pattern).");
+
+    // Crear documento A4 en puntos
+    const doc = new jsPDF("p", "pt", "a4");
+    const dateStr = new Date().toLocaleDateString("es-MX", { dateStyle: "long" });
+
+    // Helper para escribir párrafos con auto-wrap
+    const write = (txt, y, size = 12, bold = false, maxW = 515) => {
+      doc.setFontSize(size);
+      doc.setFont("helvetica", bold ? "bold" : "normal");
+      const lines = doc.splitTextToSize(String(txt), maxW);
+      doc.text(lines, 40, y);
+      return y + lines.length * (size + 8);
+    };
+
+    // ========= Portada =========
+    doc.setFillColor(15, 23, 42); // slate-900
+    doc.rect(0, 0, 595, 420, "F");
+    doc.setTextColor(255);
+    doc.setFontSize(90); doc.text("DiSC", 60, 200);
+    doc.setFontSize(36); doc.text("Pro Elite 2.0", 60, 260);
+    doc.setFontSize(14); doc.text("Reporte de Análisis Conductual", 60, 305);
+
+    doc.setTextColor(15); // body
+    doc.setFontSize(46); doc.text(name, 60, 520);
+    doc.setFontSize(18); doc.text(dateStr, 60, 565);
+    doc.setFontSize(10); doc.text("CONFIDENCIAL", 60, 780);
+
+    // ========= Resumen ejecutivo =========
+    doc.addPage();
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(28); doc.text("1. Resumen ejecutivo", 40, 110);
+
+    let cy = 160;
+    cy = write(`${name}, tu estilo predominante es ${p.name}.`, cy, 13, true);
+    cy = write(`Motivación: ${p.motivation}`, cy + 14);
+    cy = write(`NAT%: D=${s.NATp.D}  I=${s.NATp.I}  S=${s.NATp.S}  C=${s.NATp.C}`, cy + 14);
+
+    // ========= Gráfico de barras simple NAT vs ADP =========
+    doc.addPage();
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(28); doc.text("2. Perfil NAT vs ADP", 40, 110);
+
+    const colors = { D:[211,47,47], I:[251,192,45], S:[56,142,60], C:[25,118,210] };
+    ["D","I","S","C"].forEach((k, i) => {
+      const x = 100 + i*120, base = 520;
+      // NAT (color)
+      const hNat = (s.NATp[k] || 0) * 3.2;
+      doc.setFillColor(...colors[k]); 
+      doc.rect(x, base - hNat, 40, hNat, "F");
+      // ADP (gris)
+      const hAdp = (s.ADPp[k] || 0) * 3.2;
+      doc.setFillColor(120); 
+      doc.rect(x + 50, base - hAdp, 40, hAdp, "F");
+
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(15);
+      doc.text(k, x + 20, base + 20);
+    });
+
+    write("Columna color = NAT%. Columna gris = ADP%.", 560, 11, false);
+
+    // ========= Footer (todas las páginas) =========
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i);
+      doc.setFillColor(15, 23, 42); doc.rect(0, 0, 595, 40, "F");
+      doc.setTextColor(255); doc.setFontSize(9);
+      doc.text("Liderazgo & Desarrollo Organizacional - MTO", 40, 25);
+      doc.setTextColor(200);
+      doc.text(`Página ${i}/${total}`, 555, 25, { align: "right" });
+    }
+
+    // Descarga inmediata (si está activo)
+    if (CONFIG.AUTO_DOWNLOAD_PDF_ON_FINISH) {
+      const blob = doc.output("blob");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `REPORTE_DISC_${name.replace(/\s+/g, "_")}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    // Devolver DataURL para envío a backend
+    const dataUri = doc.output("datauristring");
+    return dataUri;
+
+  } catch (err) {
+    console.error("generatePDF error:", err);
+    alert("Ocurrió un problema al generar el PDF: " + (err?.message || err));
+    throw err;
+  } finally {
+    if (loader) loader.style.display = "none";
+  }
+};
+</script>
+
